@@ -1,0 +1,10 @@
+v3: 10개 성장 스토리, 관문 진행률, 마지막 목표 달성 시 합격 상태 영구 기록. 기존 hinata.v2 저장 키 유지. 기존 삽화 및 프레임 변경 없음. 실제 모바일 테스트 미실시. 기존 메인 디자인 원본 통합은 별도 작업.
+v4: 달력 및 날짜별 세트 기록, 신규 헤더. 기존 메인 원본 미확보로 임시 헤더 사용.
+
+v5: Android WebView source, native rest alarm receiver, foreground timer resume. Build/device untested.
+
+v6: launcher icon, temporary illustrated header, GitHub debug APK workflow.
+
+v7: 고정 서명 release 빌드 설정, versionCode 7. 기존 UI와 운동 자료 유지.
+
+v8: 운동 시작 버튼을 상단으로 이동, 전체 관문 접기, 모바일 여백 및 터치 영역 개선. 원본 메인 디자인 미확보.
