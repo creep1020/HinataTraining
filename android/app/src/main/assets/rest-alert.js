@@ -1,0 +1,1 @@
+const RestAlert={schedule(t){if(window.NativeRest)NativeRest.schedule(String(t));},cancel(){if(window.NativeRest)NativeRest.cancel();},finished(){if(!window.NativeRest&&navigator.vibrate)navigator.vibrate([150,100,150]);}};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run&&!$('skip').hidden)tick()});
