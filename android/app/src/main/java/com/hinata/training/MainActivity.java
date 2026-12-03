@@ -1,1 +1,7 @@
-
+package com.hinata.training;
+import android.app.*;import android.os.*;import android.content.*;import android.webkit.*;import android.net.Uri;
+public class MainActivity extends Activity {
+ public void onCreate(Bundle b){super.onCreate(b); WebView w=new WebView(this);setContentView(w);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.setWebChromeClient(new WebChromeClient());w.addJavascriptInterface(new Bridge(),"NativeRest");w.loadUrl("file:///android_asset/index.html");if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);}
+ PendingIntent alarm(){return PendingIntent.getBroadcast(this,1,new Intent(this,RestReceiver.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);}
+ class Bridge {@JavascriptInterface public void schedule(String t){long time=Long.parseLong(t);AlarmManager a=(AlarmManager)getSystemService(ALARM_SERVICE);if(Build.VERSION.SDK_INT<31||a.canScheduleExactAlarms())a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,time,alarm());else a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,time,alarm());} @JavascriptInterface public void cancel(){((AlarmManager)getSystemService(ALARM_SERVICE)).cancel(alarm());}}
+}
