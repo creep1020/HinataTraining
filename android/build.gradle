@@ -1,3 +1,8 @@
-plugins {
-    id 'com.android.application' version '8.7.3' apply false
+plugins { id 'com.android.application' }
+android {
+ namespace 'com.hinata.training'
+ compileSdk 35
+ defaultConfig { applicationId 'com.hinata.training'; minSdk 23; targetSdk 35; versionCode 27; versionName "27.0" }
+ signingConfigs { release { if (System.getenv('HINATA_KEYSTORE')) { storeFile file(System.getenv('HINATA_KEYSTORE')); storePassword System.getenv('HINATA_STORE_PASSWORD'); keyAlias System.getenv('HINATA_KEY_ALIAS'); keyPassword System.getenv('HINATA_KEY_PASSWORD') } } }
+ buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
 }
