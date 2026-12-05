@@ -1,10 +1,11 @@
+/* HinataTraining v37 — restart selected song at 0:00 on each app launch; resume within session. */
 /* Local MP3 playlist, persisted in IndexedDB; no network or streaming. */
 const WorkoutMusic=(()=>{
  const dbName='hinata.music.v1',store='tracks',prefKey='hinata.music.preferences';
  let db=null,player=new Audio(),url=null,tracks=[],selected='',enabled=true,position=0,playing=false;
  player.preload='auto';player.volume=.55;
- try{const p=JSON.parse(localStorage.getItem(prefKey)||'{}');selected=p.selected||'';enabled=p.enabled!==false;position=Number(p.position)||0}catch{}
- function save(){try{localStorage.setItem(prefKey,JSON.stringify({selected,enabled,position:Math.floor(player.currentTime||position)}))}catch{}}
+ try{const p=JSON.parse(localStorage.getItem(prefKey)||'{}');selected=p.selected||'';enabled=p.enabled!==false;position=0}catch{}
+ function save(){try{localStorage.setItem(prefKey,JSON.stringify({selected,enabled}))}catch{}}
  function openDB(){return new Promise((resolve,reject)=>{if(db)return resolve(db);const r=indexedDB.open(dbName,1);r.onupgradeneeded=()=>r.result.createObjectStore(store,{keyPath:'id'});r.onsuccess=()=>{db=r.result;resolve(db)};r.onerror=()=>reject(r.error)})}
  async function all(){let d=await openDB();return new Promise((resolve,reject)=>{let r=d.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
  async function put(obj){let d=await openDB();return new Promise((resolve,reject)=>{let r=d.transaction(store,'readwrite').objectStore(store).put(obj);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
