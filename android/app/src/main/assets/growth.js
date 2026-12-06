@@ -23,14 +23,29 @@ function gate(){let g=s.growth, next=ORDER.find(i=>!g.opened.includes(i));if(nex
 
 // Oldest visit first; maximize compatible slots, then prioritize the new gate on ties.
 function selectTraining(g,count){
- const ready=g.opened.filter(i=>g.profiles[i]&&g.profiles[i].step<18), newest=g.opened.at(-1);
- const age=i=>g.profiles[i].last||'';
- const ranked=ready.slice().sort((a,b)=>age(a).localeCompare(age(b))||((b===newest)-(a===newest))||g.opened.indexOf(a)-g.opened.indexOf(b));
- if(!ranked.length)return {focus:undefined,selected:[]};
- const anchor=ranked[0];let best=[anchor];
- for(const a of ranked.slice(1)){if(!compatible(anchor,a))continue;const pair=[anchor,a];if(best.length<2)best=pair;for(const b of ranked.slice(1)){if(b!==a&&pair.every(j=>compatible(j,b))){best=[...pair,b];break}}if(best.length===3)break}
- const focus=best.includes(newest)&&g.gateWins<3?newest:best.slice().sort((a,b)=>(g.profiles[a].lastFocus||'').localeCompare(g.profiles[b].lastFocus||''))[0];
- return {focus,selected:[focus,...best.filter(i=>i!==focus)]};
+ // One unlocked, measured, non-completed exercise per available body region.
+ // Stable daily shuffle, with variety across sessions and newest gate priority.
+ const ready=g.opened.filter(i=>g.profiles[i]&&g.profiles[i].step<18);
+ const newest=g.opened.at(-1);
+ if(!ready.length)return {focus:undefined,selected:[]};
+ const groups=['lower','push','core','cardio'];
+ const seed=String(day())+'|'+String(count);
+ function rank(i){
+  let h=2166136261;for(const c of seed+'|'+i){h=Math.imul(h^c.charCodeAt(0),16777619)}
+  return h>>>0;
+ }
+ const chosen=[];
+ for(const group of groups){
+  const candidates=ready.filter(i=>GROUP[i]===group);
+  if(!candidates.length)continue;
+  // Until the newest gate has 3 successful focused sessions, keep it in rotation.
+  if(candidates.includes(newest)&&g.gateWins<3){chosen.push(newest);continue}
+  candidates.sort((a,b)=>rank(a)-rank(b));
+  chosen.push(candidates[0]);
+ }
+ // Put the newest gate first when selected; otherwise rotate the focus.
+ const focus=chosen.includes(newest)?newest:chosen[count%chosen.length];
+ return {focus,selected:[focus,...chosen.filter(i=>i!==focus)]};
 }
 
 function validGrowth(g){return !!g&&Array.isArray(g.opened)&&g.opened.length>0&&g.opened.length<=10&&new Set(g.opened).size===g.opened.length&&g.opened.every(i=>Number.isInteger(i)&&i>=0&&i<10)&&g.profiles&&typeof g.profiles==='object'&&Object.entries(g.profiles).every(([i,p])=>g.opened.includes(Number(i))&&p&&Number.isInteger(p.max)&&p.max>=1&&p.max<=999&&Number.isInteger(p.step)&&p.step>=0&&p.step<=18&&Number.isFinite(p.scale)&&p.scale>=.5&&p.scale<=1&&Array.isArray(p.history))&&Number.isInteger(g.gateWins)&&g.gateWins>=0&&typeof g.gateDate==='string'&&Number.isFinite(Date.parse(g.gateDate))&&Object.values(g.profiles).every(p=>p.history.every(h=>h&&Number.isInteger(h.max)&&h.max>=1&&h.max<=999&&Number.isFinite(Date.parse(h.date)))&&(!p.last||Number.isFinite(Date.parse(p.last)))&&(!p.lastFocus||Number.isFinite(Date.parse(p.lastFocus))))}
