@@ -24,3 +24,28 @@ const WorkoutMusic=(()=>{
  return {init,pause,resume,duck};
 })();
 document.addEventListener('DOMContentLoaded',()=>WorkoutMusic.init());
+
+
+/* Dedicated warmup MP3, stored separately from workout playlist. */
+const WarmupMusic=(()=>{
+ const dbName='hinata.warmup.music.v1',store='audio',key='selected';
+ const player=new Audio();player.loop=true;player.volume=.55;player.preload='auto';
+ let objectUrl=null,loaded=false,enabled=true,active=false;
+ function open(){return new Promise((resolve,reject)=>{const q=indexedDB.open(dbName,1);q.onupgradeneeded=()=>q.result.createObjectStore(store);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+ async function transact(mode,fn){const db=await open();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(store,mode),q=fn(tx.objectStore(store));q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}finally{db.close()}}
+ async function load(){const obj=await transact('readonly',s=>s.get(key));if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;player.pause();player.removeAttribute('src');player.load();loaded=!!obj;if(obj){objectUrl=URL.createObjectURL(obj.blob);player.src=objectUrl;player.load()}return obj}
+ function status(name){const el=document.getElementById('warmup-music-status');if(el)el.textContent=name?'선택된 음악: '+name:'선택된 스트레칭 음악 없음'}
+ async function init(){const input=document.getElementById('warmup-music-add'),remove=document.getElementById('warmup-music-remove'),toggle=document.getElementById('warmup-music-enabled');if(!input)return;
+  try{enabled=localStorage.getItem('hinata.warmup.music.enabled')!=='false';toggle.checked=enabled;const obj=await load();status(obj?.name)}catch(e){status('');console.warn('스트레칭 음악 로딩 실패',e)}
+  input.addEventListener('change',async()=>{const f=input.files?.[0];input.value='';if(!f)return;if(!(/\.(mp3)$/i.test(f.name)||f.type==='audio/mpeg')){alert('MP3 파일을 선택해 주세요.');return}try{stop();await transact('readwrite',s=>s.put({blob:f,name:f.name},key));await load();status(f.name)}catch(e){alert('스트레칭 음악을 저장하지 못했습니다. 저장 공간을 확인해 주세요.')}});
+  remove.addEventListener('click',async()=>{if(!confirm('스트레칭 전용 음악을 삭제할까요?'))return;stop();await transact('readwrite',s=>s.delete(key));await load();status('')});
+  toggle.addEventListener('change',()=>{enabled=toggle.checked;localStorage.setItem('hinata.warmup.music.enabled',String(enabled));if(!enabled)stop()});
+ }
+ async function play(){if(!enabled)return;active=true;try{if(!loaded){const obj=await load();status(obj?.name)}if(!loaded)return;if(player.ended)player.currentTime=0;await player.play()}catch(e){console.warn('스트레칭 음악 재생 실패',e)}}
+ function pause(){active=false;player.pause()}
+ function stop(){active=false;player.pause();try{player.currentTime=0}catch{}}
+ function duck(on){player.volume=on?.17:.55}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ document.addEventListener('DOMContentLoaded',init);
+ return {play,pause,stop,duck};
+})();
