@@ -1,13 +1,13 @@
 /* HinataTraining v44: seated warmup, speech ducking and safe pause */
 const Warmup=(()=>{
  const steps=[
- ['바르게 앉아 호흡하기',30,'편하게 앉아 허리를 길게 세우고 자연스럽게 호흡해요.'],
- ['목·어깨 부드럽게 풀기',40,'고개를 천천히 좌우로 기울이고 어깨를 가볍게 움직여요.'],
- ['앉아서 옆구리 늘리기',40,'한 손을 바닥에 짚고 반대쪽 팔을 위로 뻗어 좌우로 움직여요.'],
- ['앉아서 몸통 좌우 회전',40,'허리를 세운 채 가슴부터 천천히 좌우로 회전해요.'],
- ['나비 자세',50,'발바닥을 맞대고 허리를 편 채 상체를 편안한 범위에서 천천히 숙였다 돌아와요. 무릎을 억지로 누르지 마세요.'],
- ['앉아서 고양이·소 자세',40,'숨을 들이마시며 가슴을 열고 내쉬며 등을 둥글게 말아요.'],
- ['앉아서 팔 뻗고 어깨 풀기',60,'팔을 앞으로 뻗고 위로 올린 뒤 양옆으로 벌려 천천히 내리세요. 통증이 없는 범위에서 움직여요.']
+ ['바르게 앉아 호흡하기',30,'양반다리로 앉아 손바닥을 편안하게 놓고 천천히 숨을 들이쉬고 내쉬어요.'],
+ ['목 좌우 기울이기',40,'어깨를 내린 채 고개를 좌우로 천천히 기울여요. 억지로 당기지 마세요.'],
+ ['어깨·가슴 열기',40,'양팔을 옆으로 천천히 벌려 가슴을 펴고 다시 내려요.'],
+ ['앉아서 몸통 좌우 회전',40,'허리를 세우고 몸통을 좌우로 천천히 돌려요.'],
+ ['앉아서 햄스트링 늘리기',50,'두 다리를 앞으로 뻗고 상체를 편안한 범위에서 숙였다가 돌아와요.'],
+ ['나비 자세로 고관절 풀기',40,'발바닥을 맞대고 앉아 상체를 천천히 숙여요. 무릎을 억지로 누르지 마세요.'],
+ ['무릎 앉아 전신 이완하기',60,'무릎을 꿇고 앉아 두 팔을 앞으로 뻗으며 상체를 숙였다가 돌아와요.']
  ];
  const el=id=>document.getElementById(id);
  let step=0,remaining=steps[0][1],running=false,timer=null,deadline=0,spoken=-1,token=0,speechTimer=null,utterance=null;
@@ -66,6 +66,7 @@ const Warmup=(()=>{
   remaining=steps[step][1];spoken=-1;draw();start();
  }
  function finish(){
+  try{localStorage.setItem('hinata.warmup.skippedDate',new Date().toLocaleDateString('sv-SE'))}catch{}
   pause();token++;
   render();screen('home');
  }
