@@ -12,12 +12,12 @@ const Warmup=(()=>{
  const el=id=>document.getElementById(id);
  let step=0,remaining=steps[0][1],running=false,timer=null,deadline=0,spoken=-1,token=0,speechTimer=null,utterance=null;
  function visible(){return !el('warmup').hidden}
- function restoreMusic(){clearTimeout(speechTimer);speechTimer=null;utterance=null;if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();if(typeof WorkoutMusic!=='undefined')WorkoutMusic.duck(false)}
+ function restoreMusic(){clearTimeout(speechTimer);speechTimer=null;utterance=null;if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();if(typeof WarmupMusic!=='undefined')WarmupMusic.duck(false)}
  function pause(){
   restoreMusic();
   if(running)remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
   running=false;clearInterval(timer);timer=null;
-  if(typeof WorkoutMusic!=='undefined')WorkoutMusic.pause();
+  if(typeof WarmupMusic!=='undefined')WarmupMusic.pause();
   draw();
  }
  function draw(){
@@ -36,8 +36,8 @@ const Warmup=(()=>{
   if(typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;
   const u=new SpeechSynthesisUtterance(String(text));utterance=u;u.lang='ko-KR';u.rate=.9;
   const id=token;
-  if(typeof WorkoutMusic!=='undefined')WorkoutMusic.duck(true);
-  const done=()=>{if(utterance!==u||token!==id)return;utterance=null;clearTimeout(speechTimer);speechTimer=null;if(typeof WorkoutMusic!=='undefined')WorkoutMusic.duck(false)};
+  if(typeof WarmupMusic!=='undefined')WarmupMusic.duck(true);
+  const done=()=>{if(utterance!==u||token!==id)return;utterance=null;clearTimeout(speechTimer);speechTimer=null;if(typeof WarmupMusic!=='undefined')WarmupMusic.duck(false)};
   u.onend=done;u.onerror=done;
   speechTimer=setTimeout(done,12000); // failsafe if Android does not send an end event
   try{speechSynthesis.speak(u)}catch{done()}
@@ -55,7 +55,7 @@ const Warmup=(()=>{
   if(!visible())return;
   if(remaining<=0)remaining=steps[step][1];
   running=true;spoken=-1;deadline=Date.now()+remaining*1000;
-  if(typeof WorkoutMusic!=='undefined')WorkoutMusic.resume();
+  if(typeof WarmupMusic!=='undefined')WarmupMusic.play();
   announce(steps[step][0]);
   timer=setInterval(tick,200);draw();
  }
@@ -67,7 +67,7 @@ const Warmup=(()=>{
  }
  function finish(){
   try{localStorage.setItem('hinata.warmup.skippedDate',new Date().toLocaleDateString('sv-SE'))}catch{}
-  pause();token++;
+  pause();if(typeof WarmupMusic!=='undefined')WarmupMusic.stop();token++;
   render();screen('home');
  }
  function skipToday(){
@@ -80,7 +80,7 @@ const Warmup=(()=>{
   if(!skipped)open();
  }
  function open(){
-  pause();step=0;remaining=steps[0][1];token++;spoken=-1;
+  pause();if(typeof WarmupMusic!=='undefined')WarmupMusic.stop();step=0;remaining=steps[0][1];token++;spoken=-1;
   screen('warmup');draw();
  }
  el('warmup-start').addEventListener('click',start);
