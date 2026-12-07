@@ -29,14 +29,14 @@ function hangHistory(mode='monthly'){
    if(!items.length)line('매달리기 기록 없음');
    else{line('총 '+items.length+'회 · 합계 '+fmt(items.reduce((n,l)=>n+l.n,0))+' · 최고 '+fmt(Math.max(...items.map(l=>l.n))));
     items.forEach((l,i)=>line((i+1)+'회차 · 실제 '+fmt(l.n)+' · 목표 '+(Number.isFinite(l.goal)?fmt(l.goal):'기록 없음')+' · '+(Number.isFinite(l.goal)?(l.n>=l.goal?'목표 달성':'목표 미달'):'과거 기록')))}
-   detail.showModal();
+   detail.hidden=false;
   };
  }
  make('p','날짜를 누르면 회차별 실제 시간, 목표 시간, 성공 여부를 볼 수 있어요.').className='muted';
 }
 
 $('hangrecordbtn').onclick=()=>{screen('hangrecords');hangHistory('monthly')};for(let m of ['daily','weekly','monthly'])$('hang'+m).onclick=()=>hangHistory('monthly');
-$('hangdetailclose').onclick=()=>$('hangdaydetail').close();
+$('hangdetailclose').onclick=()=>$('hangdaydetail').hidden=true;
 
 function hangRecovery(n){let end=Date.now()+60000;const b=$('hangskip');b.hidden=false;b.textContent='회복 후 히나타장으로';b.disabled=true;function tick(){let left=Math.max(0,Math.ceil((end-Date.now())/1000));$('hangtime').textContent='휴식 '+fmt(left);if(!left){clearInterval(timedLoop);timedLoop=null;b.disabled=false;b.textContent='히나타장으로 돌아가기';b.onclick=enterHinata;sound(880)}}timedLoop=setInterval(tick,100);tick()}
 
