@@ -20,7 +20,7 @@ const $=id=>document.getElementById(id), key='hinata.v2';const fresh=()=>({level
 $('restore').onclick=()=>{if(run||s.draft){alert('진행 중인 운동을 먼저 완료하세요.');return}$('restore-file').click()};
 $('restore-file').addEventListener('change',async e=>{
  const f=e.target.files?.[0];e.target.value='';if(!f)return;
- if(!/\\.json$/i.test(f.name)){alert('백업 파일은 .json 형식으로 선택해 주세요.');return}
+ if(!f.name.toLowerCase().endsWith('.json')){alert('백업 파일은 .json 형식으로 선택해 주세요.');return}
  try{const content=await f.text();restoreBackup(JSON.parse(content))}
  catch(err){alert('백업 파일을 읽을 수 없습니다. JSON 파일인지 확인해 주세요.')}
 });
