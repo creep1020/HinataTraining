@@ -7,4 +7,21 @@ const $=id=>document.getElementById(id), key='hinata.v2';const fresh=()=>({level
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='hinata-backup-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
-};$('restore').onclick=()=>{if(run||s.draft){alert('진행 중인 운동을 먼저 완료하세요.');return}try{let v=JSON.parse(prompt('백업 코드'));if(!v||!validLogs(v.logs)||!Number.isInteger(v.level)||v.level<0||v.level>9||!Array.isArray(v.logs)||!Array.isArray(v.targets)||v.targets.length!==10||!v.targets.every(n=>Number.isInteger(n)&&n>0&&n<=999)||!Number.isInteger(v.streak)||v.streak<0||!v.logs.every(l=>typeof l.date==='string'&&Array.isArray(l.sets)))throw 0;if(v.growth&&!validGrowth(v.growth))throw 0;if(v.draft&&(!validDraft(v.draft)||!v.growth||!v.draft.run.queue.every(i=>v.growth.profiles[i])))throw 0;if(confirm('현재 기록을 교체할까요?')){localStorage.setItem(key+'.beforeRestore',JSON.stringify(s));s=v;save();render()}}catch{alert('올바른 백업 코드가 아닙니다')}};render();
+};function restoreBackup(v){
+ if(run||s.draft){alert('진행 중인 운동을 먼저 완료하세요.');return}
+ try{
+  if(!v||!validLogs(v.logs)||!Number.isInteger(v.level)||v.level<0||v.level>9||!Array.isArray(v.targets)||v.targets.length!==10||!v.targets.every(n=>Number.isInteger(n)&&n>0&&n<=999)||!Number.isInteger(v.streak)||v.streak<0||!v.logs.every(l=>typeof l.date==='string'&&Array.isArray(l.sets)))throw 0;
+  if(v.growth&&!validGrowth(v.growth))throw 0;
+  if(v.draft&&(!validDraft(v.draft)||!v.growth||!v.draft.run.queue.every(i=>v.growth.profiles[i])))throw 0;
+  if(!confirm('현재 운동 기록을 선택한 백업으로 교체할까요? 기존 기록은 복원 전 안전 사본으로 보관됩니다.'))return;
+  localStorage.setItem(key+'.beforeRestore',JSON.stringify(s));s=v;save();render();alert('백업 복원 완료');
+ }catch(e){alert('올바른 운동 기록 JSON 백업 파일이 아닙니다. 기존 기록은 변경하지 않았습니다.')}
+}
+$('restore').onclick=()=>{if(run||s.draft){alert('진행 중인 운동을 먼저 완료하세요.');return}$('restore-file').click()};
+$('restore-file').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ if(!/\\.json$/i.test(f.name)){alert('백업 파일은 .json 형식으로 선택해 주세요.');return}
+ try{const content=await f.text();restoreBackup(JSON.parse(content))}
+ catch(err){alert('백업 파일을 읽을 수 없습니다. JSON 파일인지 확인해 주세요.')}
+});
+$('restore-code').onclick=()=>{const code=prompt('백업 코드');if(code===null)return;try{restoreBackup(JSON.parse(code))}catch{alert('올바른 백업 코드가 아닙니다')}};render();
