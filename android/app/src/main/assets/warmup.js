@@ -14,6 +14,8 @@ const Warmup=(()=>{
  function visible(){return !el('warmup').hidden}
  function restoreMusic(){clearTimeout(speechTimer);speechTimer=null;utterance=null;if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();if(typeof WarmupMusic!=='undefined')WarmupMusic.duck(false)}
  function pause(){
+  // A finished last step must never be left at 0 seconds.
+  if(running&&step===steps.length-1&&deadline&&Date.now()>=deadline){finish();return}
   restoreMusic();
   if(running)remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
   running=false;clearInterval(timer);timer=null;
@@ -48,9 +50,10 @@ const Warmup=(()=>{
   if(now!==remaining){remaining=now;el('warmup-time').textContent=now+'초';el('warmup-progress').textContent=(step+1)+' / '+steps.length+' 동작 · 전체 남은 시간 '+(steps.slice(step+1).reduce((n,x)=>n+x[1],now))+'초';
    if(now>0&&now<=10&&now!==spoken){spoken=now;announce(String(now))}
   }
-  if(now===0)advance();
+  if(now===0){if(step===steps.length-1)finish();else advance();}
  }
  function start(){
+  if(step===steps.length-1&&remaining<=0){finish();return}
   if(running){pause();return}
   if(!visible())return;
   if(remaining<=0)remaining=steps[step][1];
@@ -67,7 +70,8 @@ const Warmup=(()=>{
  }
  function finish(){
   try{localStorage.setItem('hinata.warmup.skippedDate',new Date().toLocaleDateString('sv-SE'))}catch{}
-  pause();if(typeof WarmupMusic!=='undefined')WarmupMusic.stop();token++;
+  running=false;clearInterval(timer);timer=null;remaining=0;deadline=0;
+  restoreMusic();if(typeof WarmupMusic!=='undefined')WarmupMusic.stop();token++;
   render();screen('home');
  }
  function skipToday(){
@@ -86,7 +90,7 @@ const Warmup=(()=>{
  el('warmup-start').addEventListener('click',start);
  el('warmup-skip').addEventListener('click',skipToday);
  el('warmup-home').addEventListener('click',skipToday);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause();else if(!document.hidden&&visible()&&step===steps.length-1&&remaining===0)finish()});
  return {open,pause,startup};
 })();
 Warmup.startup();
