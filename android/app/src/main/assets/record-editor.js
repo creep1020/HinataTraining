@@ -38,7 +38,7 @@
       const log=s.logs[r.li];log.sets[r.si].n=n;log.ok=log.sets.every(x=>x.n>=x.target);
     }else{
       const p=s.growth?.profiles?.[Number(i)];
-      s.logs[r.li].measurementValue=n;if(p){let h=(p.history||[]).filter(x=>x.date===r.date);if(h.length)h[h.length-1].max=n;else (p.history??=[]).push({date:r.date,max:n});p.max=(p.history||[]).at(-1)?.max??n;}
+      s.logs[r.li].measurementValue=n;if(p){let h=(p.history||[]).filter(x=>x.date===r.date);if(h.length)h[h.length-1].max=n;else (p.history??=[]).push({date:r.date,max:n});p.max=(p.history||[]).at(-1)?.max??n;delete s.plannedWorkout;}
     }
     if(persist())refresh();
    };
@@ -71,7 +71,7 @@
    if(!confirm(d+' 기록을 추가할까요? 기존 관문 진행도는 변경되지 않습니다.'))return;
    if(!snapshot())return;
    if(i==='hang'){if(!s.hang)s.hang={goal:51,logs:[]};s.hang.logs.push({date:d,n,goal:target})}
-   else if(measureCheck?.checked){const index=Number(i);s.logs.push({date:d,ok:true,measurement:index,measurementValue:n,manual:true,sets:[]});const p=s.growth?.profiles?.[index];if(p){p.history??=[];p.history.push({date:d,max:n});p.history.sort((a,b)=>a.date.localeCompare(b.date))}}
+   else if(measureCheck?.checked){const index=Number(i);s.logs.push({date:d,ok:true,measurement:index,measurementValue:n,manual:true,sets:[]});const p=s.growth?.profiles?.[index];if(p){p.history??=[];p.history.push({date:d,max:n});p.history.sort((a,b)=>a.date.localeCompare(b.date));p.max=p.history.at(-1).max;delete s.plannedWorkout}}
    else{s.logs.push({date:d,ok:n>=target,manual:true,sets:[{i:Number(i),n,target}]})}
    s.logs.sort((a,b)=>a.date.localeCompare(b.date))
    if(persist()){alert('기록을 추가했습니다.');refresh()}
