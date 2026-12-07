@@ -35,7 +35,7 @@ function hangHistory(mode='monthly'){
  make('p','날짜를 누르면 회차별 실제 시간, 목표 시간, 성공 여부를 볼 수 있어요.').className='muted';
 }
 
-$('hangrecordbtn').onclick=()=>{screen('hangrecords');hangHistory('monthly')};for(let m of ['daily','weekly','monthly'])$('hang'+m).onclick=()=>hangHistory('monthly');
+$('hangrecordbtn').onclick=()=>{screen('hangrecords');hangHistory('monthly')};// Monthly calendar replaces the removed daily/weekly/monthly controls.
 $('hangdetailclose').onclick=()=>$('hangdaydetail').hidden=true;
 
 function hangRecovery(n){let end=Date.now()+60000;const b=$('hangskip');b.hidden=false;b.textContent='회복 후 히나타장으로';b.disabled=true;function tick(){let left=Math.max(0,Math.ceil((end-Date.now())/1000));$('hangtime').textContent='휴식 '+fmt(left);if(!left){clearInterval(timedLoop);timedLoop=null;b.disabled=false;b.textContent='히나타장으로 돌아가기';b.onclick=enterHinata;sound(880)}}timedLoop=setInterval(tick,100);tick()}
