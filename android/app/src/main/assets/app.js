@@ -13,6 +13,10 @@ const save=()=>localStorage.setItem(key,JSON.stringify(s));function screen(id){i
   // Preserve the most recent measured value, including measurements restored through the editor.
   const value=lastHistory&&lastHistory.date>latest.date?lastHistory.max:latest.measurementValue;
   if(p.max!==value){p.max=value;changed=true}
+  // Baseline measurements must start at the true first-session intensity.
+  // Old failed/partial attempts may have reduced scale before the first completed workout.
+  const completed=scheduleLogs().some(l=>l.sets.some(x=>x.i===Number(index)));
+  if(!completed&&p.step===0&&p.scale!==1){p.scale=1;changed=true}
  }
  if(changed&&!s.draft&&!run){delete s.plannedWorkout;save()}
  return changed;
