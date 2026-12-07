@@ -38,7 +38,7 @@
       const log=s.logs[r.li];log.sets[r.si].n=n;log.ok=log.sets.every(x=>x.n>=x.target);
     }else{
       const p=s.growth?.profiles?.[Number(i)];
-      if(p){let h=(p.history||[]).filter(x=>x.date===r.date);if(h.length)h[h.length-1].max=n;else (p.history??=[]).push({date:r.date,max:n});p.max=(p.history||[]).at(-1)?.max??n;}
+      s.logs[r.li].measurementValue=n;if(p){let h=(p.history||[]).filter(x=>x.date===r.date);if(h.length)h[h.length-1].max=n;else (p.history??=[]).push({date:r.date,max:n});p.max=(p.history||[]).at(-1)?.max??n;}
     }
     if(persist())refresh();
    };
@@ -63,14 +63,17 @@
   node('label','운동한 날짜',addBox);const dateInput=node('input',undefined,addBox);dateInput.type='date';dateInput.value=day();
   node('label',i==='hang'||Number(i)===1?'실제 시간(초)':'실제 횟수',addBox);const valueInput=node('input',undefined,addBox);valueInput.type='number';valueInput.min='1';valueInput.max=i==='hang'?'600':'999';
   node('label',i==='hang'||Number(i)===1?'목표 시간(초)':'목표 횟수',addBox);const targetInput=node('input',undefined,addBox);targetInput.type='number';targetInput.min='1';targetInput.max=i==='hang'?'600':'999';
+  let measureCheck=null;if(i!=='hang'){const wrap=node('label','체력 측정값으로 등록 (세트 운동이 아닌 최초·재측정)',addBox);measureCheck=node('input',undefined,wrap);measureCheck.type='checkbox'}
   const addBtn=node('button','기록 추가 저장',addBox);addBtn.className='primary';
   addBtn.onclick=()=>{
    const d=dateInput.value,n=Number(valueInput.value),target=Number(targetInput.value),max=i==='hang'?600:999;
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>day()||!Number.isInteger(n)||n<1||n>max||!Number.isInteger(target)||target<1||target>max){alert('오늘 또는 과거 날짜와 실제/목표 수치를 정확히 입력해 주세요.');return}
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>day()||!Number.isInteger(n)||n<1||n>max||(!(measureCheck?.checked)&&(!Number.isInteger(target)||target<1||target>max))){alert('오늘 또는 과거 날짜와 실제/목표 수치를 정확히 입력해 주세요.');return}
    if(!confirm(d+' 기록을 추가할까요? 기존 관문 진행도는 변경되지 않습니다.'))return;
    if(!snapshot())return;
    if(i==='hang'){if(!s.hang)s.hang={goal:51,logs:[]};s.hang.logs.push({date:d,n,goal:target})}
-   else{s.logs.push({date:d,ok:n>=target,manual:true,sets:[{i:Number(i),n,target}]});s.logs.sort((a,b)=>a.date.localeCompare(b.date))}
+   else if(measureCheck?.checked){const index=Number(i);s.logs.push({date:d,ok:true,measurement:index,measurementValue:n,manual:true,sets:[]});const p=s.growth?.profiles?.[index];if(p){p.history??=[];p.history.push({date:d,max:n});p.history.sort((a,b)=>a.date.localeCompare(b.date))}}
+   else{s.logs.push({date:d,ok:n>=target,manual:true,sets:[{i:Number(i),n,target}]})}
+   s.logs.sort((a,b)=>a.date.localeCompare(b.date))
    if(persist()){alert('기록을 추가했습니다.');refresh()}
   };
   node('p','수동 추가 기록은 관문 성장 단계나 목표치를 자동으로 변경하지 않습니다.',addBox);
