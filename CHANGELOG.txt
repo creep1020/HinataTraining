@@ -8,3 +8,5 @@ v6: launcher icon, temporary illustrated header, GitHub debug APK workflow.
 v7: 고정 서명 release 빌드 설정, versionCode 7. 기존 UI와 운동 자료 유지.
 
 v8: 운동 시작 버튼을 상단으로 이동, 전체 관문 접기, 모바일 여백 및 터치 영역 개선. 원본 메인 디자인 미확보.
+
+59.0: Restore six incorrectly tiled exercise illustrations as static full images; restrict lunge measurement note to lunge. Existing six regression scripts passed. APK not built.

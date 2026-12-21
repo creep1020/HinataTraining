@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -55,3 +55,20 @@ jobs:
           name: hinata-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+
+      - name: Publish v59 signed APK to Releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -eu
+          grep -q 'versionCode 59; versionName "59.0"' android/app/build.gradle || exit 0
+          # Do not replace a previously published release or its APK.
+          if gh release view v59.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release v59.0 already exists; not overwriting.'
+            exit 0
+          fi
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/HinataTraining-v59.apk"
+          gh release create v59.0 "$RUNNER_TEMP/HinataTraining-v59.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '오늘도 맨몸운동 v59.0' --notes '6종 운동 전신 삽화 복원(정지 이미지), 런지 측정 안내 문구 수정. 기존 패키지명과 서명 설정 유지.'
