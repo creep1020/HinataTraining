@@ -1,0 +1,63 @@
+squat: 6/6 distinct JPEG frames; GIF 6 frames
+plank: 6/6 distinct JPEG frames; GIF 6 frames
+pushup: 6/6 distinct JPEG frames; GIF 6 frames
+lunge: 6/6 distinct JPEG frames; GIF 6 frames
+leg_raise: 6/6 distinct JPEG frames; GIF 6 frames
+jump_rope: 6/6 distinct JPEG frames; GIF 6 frames
+situp: 6/6 distinct JPEG frames; GIF 6 frames
+bench_dip: 6/6 distinct JPEG frames; GIF 6 frames
+dip: 6/6 distinct JPEG frames; GIF 6 frames
+burpee: 6/6 distinct JPEG frames; GIF 6 frames
+{
+  "unlocks": [
+    {
+      "exercise": 9,
+      "day": 8
+    },
+    {
+      "exercise": 2,
+      "day": 22
+    },
+    {
+      "exercise": 1,
+      "day": 36
+    },
+    {
+      "exercise": 3,
+      "day": 50
+    },
+    {
+      "exercise": 5,
+      "day": 64
+    },
+    {
+      "exercise": 4,
+      "day": 78
+    },
+    {
+      "exercise": 7,
+      "day": 92
+    },
+    {
+      "exercise": 6,
+      "day": 106
+    },
+    {
+      "exercise": 8,
+      "day": 120
+    }
+  ],
+  "checks": "passed"
+}
+gate-test.cjs: exit 0
+{"checks":8,"passed":8}
+measurement-test.cjs: exit 0
+{"passed":10}
+recovery-test.cjs: exit 0
+{"passed":7}
+v20-test.cjs: exit 0
+{"passed":7}
+v21-test.cjs: exit 0
+{"passed":24}
+v23-test.cjs: exit 0
+Android build and physical device playback not tested.
